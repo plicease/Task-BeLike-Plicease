@@ -32,11 +32,6 @@ sub myWriteMakefile
 
   my @skip;
 
-  # Modules to leave out, separated by spaces, for example because the
-  # compiler that they need is not available.
-  push @skip, split ' ', $ENV{TASK_BELIKE_PLICEASE_SKIP}
-    if defined $ENV{TASK_BELIKE_PLICEASE_SKIP};
-
   # Wasm
   unless(wasm_ok())
   {
@@ -253,28 +248,135 @@ sub myWriteMakefile
     ;
   }
 
+  # The rest are what a module, or something that it requires, declares.
   unless($] >= 5.014000)
   {
-    push @skip,
-      'WWW::Bugzilla::BugTree',
-    ;
+    push @skip, qw(
+      Alien::Build::Plugin::Fetch::Cache
+      Alien::libnewrelic
+      App::af
+      NewFangle
+      WWW::Bugzilla::BugTree
+    );
+  }
+
+  unless($] >= 5.016000)
+  {
+    push @skip, qw(
+      Devel::ebug::HTTP
+      Mojolicious::Plugin::Ident
+      Mojolicious::Plugin::TtRenderer
+    );
   }
 
   unless($] >= 5.020000)
   {
-    push @skip, 'Photography::EV';
+    push @skip, qw(
+      Acme::Color::Rust
+      Alien::Build::Plugin::Extract::Libarchive
+      App::cpangitify
+      App::datasection
+      Archive::Libarchive
+      Archive::Libarchive::Compress
+      Archive::Libarchive::Extract
+      Archive::Libarchive::Unwrap
+      Const::Introspect::C
+      Data::Section::Pluggable
+      Data::Section::Pluggable::Plugin::Yaml
+      Data::Section::Writer
+      Environment::Is
+      Exception::FFI::ErrorCode
+      FFI::Platypus::Lang::V
+      FFI::Platypus::Lang::Zig
+      JSON::LD
+      Memcached::RateLimit
+      Package::Checkpoint
+      Photography::EV
+      SQL::Formatter
+      Test2::Require::ProgramInPath
+      Test2::Tools::ComboObject
+      Test2::Tools::PerlCritic
+      Test2::Tools::PerlTidy
+      Test2::Tools::Rustfmt
+      Test::Archive::Libarchive
+      Test::SpellCheck::Plugin::Lang::EN::US
+      Text::Hunspell::FFI
+      Tie::Hash::DataSection
+      WebService::DailyConnect
+      WebService::WTFIsMyIP
+    );
   }
 
   unless($] >= 5.022000)
   {
-    push @skip, 'Photography::DX';
+    push @skip, qw(
+      Archive::Libarchive::Peek
+      Clang::CastXML
+      Dist::Zilla::App::Command::aliendeps
+      Dist::Zilla::MintingProfile::AlienBuild
+      Dist::Zilla::MintingProfile::FFI
+      Dist::Zilla::Plugin::AlienBuild
+      Dist::Zilla::Plugin::Alt
+      Dist::Zilla::Plugin::ArchiveTar
+      Dist::Zilla::Plugin::CSS::Compressor
+      Dist::Zilla::Plugin::FFI
+      Dist::Zilla::Plugin::InsertExample
+      Dist::Zilla::Plugin::JavaScript::Minifier
+      Dist::Zilla::Plugin::Libarchive
+      Dist::Zilla::Plugin::MathInt64
+      Dist::Zilla::Plugin::Meta::Dynamic::Config
+      Dist::Zilla::Plugin::OurPkgVersion
+      Dist::Zilla::Plugin::PPPort
+      Dist::Zilla::Plugin::Test::Version
+      Dist::Zilla::Plugin::TextTabs
+      Photography::DX
+      Task::AlienDev
+      Task::FFIDev
+      Text::HumanComputerWords
+    );
+  }
+
+  unless($] >= 5.024000)
+  {
+    push @skip, qw(
+      Dist::Zilla::Plugin::CommentOut
+      Dist::Zilla::PluginBundle::Author::Plicease
+      Plack::Middleware::Zstandard
+      Test2::Tools::HTTP
+      Test2::Tools::HTTP::UA::Mojo
+    );
+  }
+
+  unless($] >= 5.026000)
+  {
+    push @skip, qw(
+      Pod::Simple::Words
+      Test::SpellCheck
+    );
   }
 
   unless($] >= 5.034000)
   {
-    push @skip,
-      'Plack::App::Libarchive',
-      'App::tarweb';
+    push @skip, qw(
+      App::tarweb
+      Plack::App::Libarchive
+    );
+  }
+
+  unless($] >= 5.036000)
+  {
+    push @skip, qw(
+      Plack::App::GitHubPages::Faux
+    );
+  }
+
+  unless($] >= 5.042000)
+  {
+    push @skip, qw(
+      Archive::HAR::Writer
+      IO::Async::Open3::Simple
+      Tie::Google::Sheets
+    );
   }
 
   print "Note: skipping on this platform:\n";

@@ -1,8 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
-  - Setting TASK_BELIKE_PLICEASE_SKIP to a list of modules, separated by
-    spaces, will leave them out of the prereqs
+  - Leave out the prereqs that require a newer Perl than the one in use
 
 2.41      2026-10-02 03:56:43 -0600
 
