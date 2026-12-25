@@ -70,6 +70,10 @@ mkdir -p "$HOME/opt/zig"
 tar -xJf "$tmp/zig.tar.xz" -C "$HOME/opt/zig" --strip-components 1
 ln -sf "$HOME/opt/zig/zig" "$bin/zig"
 
+# The Module::Build that comes with Perl 5.10.0 ignores PERL_MB_OPT, so it would
+# install modules where this user cannot write.
+upt cpan install --no-test Module::Build
+
 go version
 rustc --version
 cargo --version
