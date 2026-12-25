@@ -32,6 +32,11 @@ sub myWriteMakefile
 
   my @skip;
 
+  # Modules to leave out, separated by spaces, for example because the
+  # compiler that they need is not available.
+  push @skip, split ' ', $ENV{TASK_BELIKE_PLICEASE_SKIP}
+    if defined $ENV{TASK_BELIKE_PLICEASE_SKIP};
+
   # Wasm
   unless(wasm_ok())
   {

@@ -1,0 +1,35 @@
+schema = 1
+
+[build]
+type = "dist-zilla"
+perl = "5.44"
+
+[test]
+# Compilers and tools, then libraries that Alien modules would otherwise build
+# from source.
+packages = [
+  "autoconf", "automake", "bison", "cargo-web", "cargo-c", "castxml", "cmake", "flex",
+  "fp-compiler", "g++", "gfortran", "git", "golang-go", "help2man", "libtool", "m4", "nasm",
+  "patch", "pkgconf", "rustfmt-web", "unzip", "xz-utils",
+  "libarchive-dev", "libbz2-dev", "libchromaprint-dev", "libcue-dev", "libcurl4-openssl-dev",
+  "libedit-dev", "libexpat1-dev", "libffi-dev", "libgmp-dev", "libgsl-dev", "libhunspell-dev",
+  "liblzma-dev", "liblzo2-dev", "libmagic-dev", "libpcre3-dev", "libpkgconf-dev",
+  "librdkafka-dev", "libssl-dev", "libxml2-dev", "libyaml-dev", "libzstd-dev", "nettle-dev",
+  "uuid-dev",
+]
+# The Makefile.PL of some modules finds its bundled copy of this only with "."
+# in @INC, so install it first.
+cpan = ["inc::Module::Install"]
+
+# Archive::HAR::Writer requires Perl 5.42.
+#
+# These are profiles, not a matrix, because only a profile can set env. Debian's
+# compilers are too old for the current releases of what Alien::cue (Go) and
+# Alien::cargo::clone (Rust) build, and it has none for FFI::Platypus::Lang::Zig.
+[profile."v5.42"]
+perl = "5.42"
+env.TASK_BELIKE_PLICEASE_SKIP = "Alien::cargo::clone Alien::cue FFI::Platypus::Lang::Zig"
+
+[profile."v5.44"]
+perl = "5.44"
+env.TASK_BELIKE_PLICEASE_SKIP = "Alien::cargo::clone Alien::cue FFI::Platypus::Lang::Zig"
