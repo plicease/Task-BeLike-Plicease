@@ -246,7 +246,6 @@ comes with this distribution for details.
 - Text::Hunspell::FFI
 - Tie::Google::Sheets
 - Tie::Hash::DataSection
-- URI::ws
 - UUID::FFI
 - Wasm
 - WebService::DailyConnect

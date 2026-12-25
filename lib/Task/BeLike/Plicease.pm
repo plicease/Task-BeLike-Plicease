@@ -941,10 +941,6 @@ Tie::Hash::DataSection
 
 =item *
 
-URI::ws
-
-=item *
-
 UUID::FFI
 
 =item *

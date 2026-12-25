@@ -242,7 +242,6 @@ $modules{$_} = $_ for qw(
   Text::Hunspell::FFI
   Tie::Google::Sheets
   Tie::Hash::DataSection
-  URI::ws
   UUID::FFI
   WWW::Bugzilla::BugTree
   Wasm
