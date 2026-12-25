@@ -1,0 +1,148 @@
+name: Test
+
+# Tests the distribution as cip2.toml says; for cip2.yml and release.yml.
+#
+# This is CIP2's own workflow for distributions, but for one step: it installs
+# compilers in each environment before the tests. If CIP2 gets a way to do that,
+# use uperl/rust-upt-cip2/.github/workflows/distribution.yml instead.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # With pipefail, unlike the default.
+    shell: bash
+
+env:
+  CIP2_VERSION: v0.3.0
+  CIP2_SHA256: 7041958caeea1cbc3189155005f72d439a18f4d673b07195ea2345c69ea5f271
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    outputs:
+      perls: ${{ steps.targets.outputs.perls }}
+      archive: ${{ steps.archive.outputs.archive }}
+      sha256: ${{ steps.archive.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install CIP2
+        run: |
+          name=upt-cip2-$CIP2_VERSION-x86_64-unknown-linux-musl
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 5 --retry-all-errors -O \
+            "https://github.com/uperl/rust-upt-cip2/releases/download/$CIP2_VERSION/$name.tar.gz"
+          echo "$CIP2_SHA256  $name.tar.gz" | sha256sum --check
+          mkdir bin
+          tar -xzf "$name.tar.gz" -C bin --strip-components 1 "$name/upt-cip2"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Check the configuration
+        id: targets
+        run: |
+          upt-cip2 check
+          upt-cip2 matrix
+          perls=$(upt-cip2 matrix --json | jq -c '[.targets[].perl.selector]')
+          echo "perls=$perls" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare the authoring environment
+        run: upt-cip2 exec --author -- perl -V
+
+      - name: Build the archive
+        id: archive
+        run: |
+          built=$(upt-cip2 build --json --output "$RUNNER_TEMP/archive")
+          echo "$built"
+          jq -r '"archive=" + (.path | split("/") | last), "sha256=" + .sha256' \
+            <<< "$built" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distribution
+          path: ${{ runner.temp }}/archive/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upt-cip2
+          path: ${{ runner.temp }}/bin/upt-cip2
+          if-no-files-found: error
+
+  test:
+    name: perl-${{ matrix.perl }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      # Each target's result is of interest, whatever the others do.
+      fail-fast: false
+      matrix:
+        perl: ${{ fromJSON(needs.build.outputs.perls) }}
+    env:
+      TARGET: --perl=${{ matrix.perl }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: distribution
+          path: ${{ runner.temp }}/archive
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: upt-cip2
+          path: ${{ runner.temp }}/bin
+
+      - name: Check the archive and install CIP2
+        env:
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          echo "$SHA256  $RUNNER_TEMP/archive/$ARCHIVE" | sha256sum --check
+          # Artifacts do not keep permissions.
+          chmod +x "$RUNNER_TEMP/bin/upt-cip2"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare the environment
+        run: |
+          upt-cip2 show "$TARGET"
+          upt-cip2 exec "$TARGET" -- perl -V
+
+      - name: Install compilers
+        run: upt-cip2 exec "$TARGET" -- bash maint/cip2-prepare.sh
+
+      - name: Test
+        env:
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+          # Installing some of the Alien modules uses GitHub's API, which allows
+          # few requests without a token. This one can only read.
+          ALIEN_BUILD_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          upt-cip2 test "$TARGET" --archive "$RUNNER_TEMP/archive/$ARCHIVE" \
+            --pass-env ALIEN_BUILD_GITHUB_TOKEN
+
+  # The one check to require: its name does not depend on the targets. It always
+  # runs, since a skipped check would count as a success.
+  result:
+    name: result
+    needs: [build, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          BUILD: ${{ needs.build.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "build: $BUILD"
+          echo "test:  $TEST"
+          [ "$BUILD" = success ] && [ "$TEST" = success ]

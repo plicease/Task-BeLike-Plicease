@@ -6,11 +6,11 @@ perl = "5.44"
 
 [test]
 # Compilers and tools, then libraries that Alien modules would otherwise build
-# from source.
+# from source. Go, Rust and Zig come from maint/cip2-prepare.sh.
 packages = [
-  "autoconf", "automake", "bison", "cargo-web", "cargo-c", "castxml", "cmake", "flex",
-  "fp-compiler", "g++", "gfortran", "git", "golang-go", "help2man", "libtool", "m4", "nasm",
-  "patch", "pkgconf", "rustfmt-web", "unzip", "xz-utils",
+  "autoconf", "automake", "bison", "castxml", "cmake", "flex",
+  "fp-compiler", "g++", "gfortran", "git", "help2man", "libtool", "libtool-bin", "m4", "nasm",
+  "patch", "pkgconf", "unzip", "xz-utils",
   "libarchive-dev", "libbz2-dev", "libchromaprint-dev", "libcue-dev", "libcurl4-openssl-dev",
   "libedit-dev", "libexpat1-dev", "libffi-dev", "libgmp-dev", "libgsl-dev", "libhunspell-dev",
   "liblzma-dev", "liblzo2-dev", "libmagic-dev", "libpcre3-dev", "libpkgconf-dev",
@@ -21,15 +21,9 @@ packages = [
 # in @INC, so install it first.
 cpan = ["inc::Module::Install"]
 
-# Archive::HAR::Writer requires Perl 5.42.
-#
-# These are profiles, not a matrix, because only a profile can set env. Debian's
-# compilers are too old for the current releases of what Alien::cue (Go) and
-# Alien::cargo::clone (Rust) build, and it has none for FFI::Platypus::Lang::Zig.
-[profile."v5.42"]
-perl = "5.42"
-env.TASK_BELIKE_PLICEASE_SKIP = "Alien::cargo::clone Alien::cue FFI::Platypus::Lang::Zig"
-
-[profile."v5.44"]
-perl = "5.44"
-env.TASK_BELIKE_PLICEASE_SKIP = "Alien::cargo::clone Alien::cue FFI::Platypus::Lang::Zig"
+[matrix]
+# Exact releases where the newest one of the series has no image yet.
+perl = [
+  "5.10.0", "5.12", "5.14", "5.16", "5.18", "5.20", "5.22", "5.24", "5.26",
+  "5.28.2", "5.30", "5.32", "5.34", "5.36", "5.38.2", "5.40", "5.42", "5.44",
+]

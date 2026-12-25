@@ -60,9 +60,7 @@ jobs:
   test:
     needs: check
     if: needs.check.outputs.needed == 'true'
-    uses: uperl/rust-upt-cip2/.github/workflows/distribution.yml@v0
-    with:
-      github-token: true
+    uses: ./.github/workflows/test.yml
 
   # skipped, like test, if there is nothing to release
   release:
