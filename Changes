@@ -2,6 +2,7 @@ Revision history for {{$dist->name}}
 
 {{$NEXT}}
   - Leave out the prereqs that require a newer Perl than the one in use
+  - updated my dists to latest
 
 2.41      2026-10-02 03:56:43 -0600
 
