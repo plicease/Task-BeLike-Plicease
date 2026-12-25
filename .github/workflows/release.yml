@@ -1,0 +1,151 @@
+name: release
+
+# When a new version (the `version` in dist.ini) lands on main:
+#   1. test it with CIP2, which has the many modules that the tests need
+#   2. create a GitHub release, which tags the commit that was pushed with
+#      v<version>, then run `dzil release`, which builds the tarball and (via
+#      `github = 1` in dist.ini) attaches it to the release
+#   3. dzil rewrites some tracked files at release time (eg. Changes), so
+#      those changes are sent back to main as a pull request
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from dist.ini
+        id: version
+        run: |
+          version=$(sed -n -E 's/^version[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' dist.ini | head -n1)
+          if [ -z "$version" ]; then
+            echo "could not determine version from dist.ini" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this version is already released
+        id: check
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # new releases are tagged v<version>; a bare <version> tag or release
+          # counts as already released too
+          released=false
+          for tag in "v$VERSION" "$VERSION"; do
+            if gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+              echo "Version $VERSION already tagged/released as $tag; nothing to do."
+              released=true
+            fi
+          done
+          echo "needed=$([ "$released" = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    uses: uperl/rust-upt-cip2/.github/workflows/distribution.yml@v0
+    with:
+      github-token: true
+
+  # skipped, like test, if there is nothing to release
+  release:
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # ConfirmRelease would otherwise default to "no" without a terminal
+      DZIL_CONFIRMRELEASE_DEFAULT: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.40'
+
+      - name: Install Dist::Zilla and author bundle
+        run: |
+          cpanm --notest Dist::Zilla
+          dzil authordeps --missing | cpanm --notest
+
+      # `--target` with a commit SHA makes GitHub create the tag at exactly the
+      # commit that was pushed to main (the merge commit of the PR).  The
+      # release has to exist before `dzil release`, which attaches to it.
+      - name: Create tag and release
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release create "v$VERSION" \
+            --target "$SHA" \
+            --title "v$VERSION" \
+            --generate-notes
+
+      - name: Release (dzil release)
+        run: dzil release
+
+      # dzil only logs an upload that failed
+      - name: Check that the tarball is attached
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          gh release view "v$VERSION" --json assets --jq '.assets[].name' |
+            grep -xF "Task-BeLike-Plicease-$VERSION.tar.gz"
+
+      # don't leave a release without a tarball behind: remove the release and
+      # tag this run created so that a re-run can start over
+      - name: Remove incomplete release
+        if: failure()
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: gh release delete "v$VERSION" --cleanup-tag --yes || true
+
+      # dzil release rewrites tracked files (eg. NextRelease updates Changes).
+      # Those are not part of the tagged commit, so send them back to main
+      # as a pull request.  Merging it re-triggers this workflow, which does
+      # nothing because the version is already released.
+      - name: Open pull request with post-release changes
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if git diff --quiet; then
+            echo "dzil release changed no tracked files."
+            exit 0
+          fi
+          git diff --stat
+          branch="post-release-$VERSION"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -u
+          git commit -m "Post-release updates for $VERSION"
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Post-release updates for $VERSION" \
+            --body "Files updated by \`dzil release\` for $VERSION (for example \`Changes\`).  Created automatically by the release workflow."
+          # GitHub does not run workflows for a pull request opened with the
+          # built-in token, so start the check that main requires
+          gh workflow run cip2.yml --ref "$branch"
