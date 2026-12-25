@@ -245,10 +245,27 @@ sub myWriteMakefile
       'PlugAuth::Plugin::LDAP',
       'PlugAuth::Plugin::AuthenSimple',
       'PlugAuth::Plugin::Finger',
+      # These two install, but have undefined symbols
+      'Cpanel::JSON::XS',
+      'FFI::Platypus::Lang::CPP::Demangle::XS',
     ;
   }
 
   # The rest are what a module, or something that it requires, declares.
+  unless($] >= 5.012000)
+  {
+    push @skip, qw(
+      DBD::SQLite
+      Exception::Class::DBI
+      Module::Which
+      MooseX::NonMoose
+      MooseX::Types::JSON
+      Perl::Critic::Plicease
+      Perl::Critic::Policy::Plicease::ProhibitArrayAssignAref
+      PPIx::DocumentName
+    );
+  }
+
   unless($] >= 5.014000)
   {
     push @skip, qw(
