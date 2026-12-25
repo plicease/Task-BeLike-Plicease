@@ -272,6 +272,7 @@ sub myWriteMakefile
       Alien::Build::Plugin::Fetch::Cache
       Alien::libnewrelic
       App::af
+      HTML::FormFu
       NewFangle
       WWW::Bugzilla::BugTree
     );
@@ -392,6 +393,8 @@ sub myWriteMakefile
     push @skip, qw(
       Archive::HAR::Writer
       IO::Async::Open3::Simple
+      SQL::AST::Simple
+      Test::JSON::Diff
       Tie::Google::Sheets
     );
   }

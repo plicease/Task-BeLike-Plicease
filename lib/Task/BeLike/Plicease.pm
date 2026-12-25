@@ -661,7 +661,15 @@ File::XDG
 
 =item *
 
+HTML::FormFu
+
+=item *
+
 IO::Async::Open3::Simple
+
+=item *
+
+IO::Event
 
 =item *
 
@@ -789,6 +797,10 @@ Shell::Guess
 
 =item *
 
+SQL::AST::Simple
+
+=item *
+
 SQL::Formatter
 
 =item *
@@ -882,6 +894,10 @@ Test::EOL
 =item *
 
 Test::Fixme
+
+=item *
+
+Test::JSON::Diff
 
 =item *
 
