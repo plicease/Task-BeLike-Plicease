@@ -171,7 +171,9 @@ $modules{$_} = $_ for qw(
   File::ShareDir::Dist
   File::Which
   File::XDG
+  HTML::FormFu
   IO::Async::Open3::Simple
+  IO::Event
   JSON::LD
   JSON::MaybeXS
   JSON::PP
@@ -202,6 +204,7 @@ $modules{$_} = $_ for qw(
   Plack::Middleware::Zstandard
   Pod::Simple::Words
   Return::MultiLevel
+  SQL::AST::Simple
   SQL::Formatter
   Shell::Config::Generate
   Shell::Guess
@@ -228,6 +231,7 @@ $modules{$_} = $_ for qw(
   Test::CPAN::Changes
   Test::EOL
   Test::Fixme
+  Test::JSON::Diff
   Test::Memory::Cycle
   Test::NoTabs
   Test::Pod
@@ -242,7 +246,6 @@ $modules{$_} = $_ for qw(
   Text::Hunspell::FFI
   Tie::Google::Sheets
   Tie::Hash::DataSection
-  URI::ws
   UUID::FFI
   WWW::Bugzilla::BugTree
   Wasm

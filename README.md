@@ -176,7 +176,9 @@ comes with this distribution for details.
 - File::ShareDir::Dist
 - File::Which
 - File::XDG
+- HTML::FormFu
 - IO::Async::Open3::Simple
+- IO::Event
 - JSON::LD
 - JSON::MaybeXS
 - Kafka::Librd
@@ -208,6 +210,7 @@ comes with this distribution for details.
 - Return::MultiLevel
 - Shell::Config::Generate
 - Shell::Guess
+- SQL::AST::Simple
 - SQL::Formatter
 - String::Template
 - Task::AlienDev
@@ -232,6 +235,7 @@ comes with this distribution for details.
 - Test::CPAN::Changes
 - Test::EOL
 - Test::Fixme
+- Test::JSON::Diff
 - Test::Memory::Cycle
 - Test::NoTabs
 - Test::Pod
@@ -246,7 +250,6 @@ comes with this distribution for details.
 - Text::Hunspell::FFI
 - Tie::Google::Sheets
 - Tie::Hash::DataSection
-- URI::ws
 - UUID::FFI
 - Wasm
 - WebService::DailyConnect

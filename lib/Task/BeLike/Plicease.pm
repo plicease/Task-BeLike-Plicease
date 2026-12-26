@@ -661,7 +661,15 @@ File::XDG
 
 =item *
 
+HTML::FormFu
+
+=item *
+
 IO::Async::Open3::Simple
+
+=item *
+
+IO::Event
 
 =item *
 
@@ -789,6 +797,10 @@ Shell::Guess
 
 =item *
 
+SQL::AST::Simple
+
+=item *
+
 SQL::Formatter
 
 =item *
@@ -885,6 +897,10 @@ Test::Fixme
 
 =item *
 
+Test::JSON::Diff
+
+=item *
+
 Test::Memory::Cycle
 
 =item *
@@ -938,10 +954,6 @@ Tie::Google::Sheets
 =item *
 
 Tie::Hash::DataSection
-
-=item *
-
-URI::ws
 
 =item *
 

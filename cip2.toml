@@ -6,7 +6,7 @@ perl = "5.44"
 
 [test]
 # Compilers and tools, then libraries that Alien modules would otherwise build
-# from source. Go, Rust and Zig come from maint/cip2-prepare.sh.
+# from source. Go, Rust, Zig and jq come from maint/cip2-prepare.sh.
 packages = [
   "autoconf", "automake", "bison", "castxml", "cmake", "flex",
   "fp-compiler", "g++", "gfortran", "git", "help2man", "libtool", "libtool-bin", "m4", "nasm",
